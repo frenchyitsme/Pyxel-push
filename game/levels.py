@@ -1,155 +1,147 @@
+"""Chargement des niveaux de Sokoban depuis des fichiers texte.
 
-
-"""Lecture de niveaux Sokoban (.txt) et conversion en `State`.
- 
-Symboles :
-    #  mur
-    .  cible
-    $  caisse
-    *  caisse sur une cible
-    @  joueur
-    +  joueur sur une cible
-    (espace, '-' ou '_')  sol vide
- 
-Un fichier peut contenir plusieurs niveaux séparés par des lignes vides.
-Les lignes commençant par ';' sont des commentaires (la première sert de titre).
+Représentation interne d'un niveau (le "state") :
+    - "grid"   : liste de listes, grid[y][x] -> '#' (mur), '.' (cible) ou ' ' (sol).
+                 Ne contient que le décor, qui ne bouge jamais.
+    - "player" : tuple (x, y), position du joueur.
+    - "boxes"  : ensemble (set) de tuples (x, y), positions des caisses.
+    - "moves"  : nombre de coups joués (0 au chargement).
 """
- 
-from __future__ import annotations
- 
-from dataclasses import dataclass, field
-from pathlib import Path
- 
-Pos = tuple[int, int]  # (ligne, colonne)
- 
-FLOOR_CHARS = {" ", "-", "_"}
-VALID_CHARS = {"#", ".", "$", "*", "@", "+"} | FLOOR_CHARS
- 
- 
-class LevelError(ValueError):
-    """Niveau invalide."""
- 
- 
-@dataclass(frozen=True)
-class State:
-    width: int
-    height: int
-    walls: frozenset[Pos]
-    goals: frozenset[Pos]
-    boxes: frozenset[Pos]
-    player: Pos
-    title: str = ""
- 
-    def is_solved(self) -> bool:
-        return self.boxes == self.goals
- 
-    def to_text(self) -> str:
-        """Reconvertit l'état en texte (aller-retour possible)."""
-        rows = []
-        for r in range(self.height):
-            row = []
-            for c in range(self.width):
-                p = (r, c)
-                if p in self.walls:
-                    ch = "#"
-                elif p == self.player:
-                    ch = "+" if p in self.goals else "@"
-                elif p in self.boxes:
-                    ch = "*" if p in self.goals else "$"
-                elif p in self.goals:
-                    ch = "."
-                else:
-                    ch = " "
-                row.append(ch)
-            rows.append("".join(row).rstrip())
-        return "\n".join(rows)
- 
- 
-def parse_level(text: str, title: str = "") -> State:
-    lines = [l.rstrip("\r\n") for l in text.splitlines()]
-    lines = [l for l in lines if l.strip()]
-    if not lines:
-        raise LevelError("niveau vide")
- 
-    walls, goals, boxes = set(), set(), set()
-    players: list[Pos] = []
- 
-    for r, line in enumerate(lines):
-        for c, ch in enumerate(line):
-            p = (r, c)
-            if ch not in VALID_CHARS:
-                raise LevelError(f"caractère inconnu {ch!r} en ligne {r + 1}, colonne {c + 1}")
-            if ch == "#":
-                walls.add(p)
-            elif ch == ".":
-                goals.add(p)
-            elif ch == "$":
-                boxes.add(p)
-            elif ch == "*":
-                boxes.add(p); goals.add(p)
-            elif ch == "@":
-                players.append(p)
-            elif ch == "+":
-                players.append(p); goals.add(p)
- 
-    if len(players) != 1:
-        raise LevelError(f"il faut exactement 1 joueur, trouvé {len(players)}")
-    if len(boxes) != len(goals):
-        raise LevelError(f"{len(boxes)} caisse(s) pour {len(goals)} cible(s)")
- 
-    return State(
-        width=max(len(l) for l in lines),
-        height=len(lines),
-        walls=frozenset(walls),
-        goals=frozenset(goals),
-        boxes=frozenset(boxes),
-        player=players[0],
-        title=title,
-    )
- 
- 
-def parse_levels(text: str) -> list[State]:
-    """Découpe un texte en plusieurs niveaux (séparés par lignes vides)."""
-    levels, block, title = [], [], ""
- 
-    def flush():
-        nonlocal block, title
-        if block:
-            levels.append(parse_level("\n".join(block), title))
-        block, title = [], ""
- 
-    for raw in text.splitlines():
-        line = raw.rstrip("\r\n")
-        if line.lstrip().startswith(";"):
-            if block:
-                flush()
-            if not title:
-                title = line.lstrip()[1:].strip()
-        elif line.strip() == "":
-            flush()
-        else:
-            block.append(line)
-    flush()
-    return levels
- 
- 
-def load_file(path: str | Path) -> list[State]:
-    return parse_levels(Path(path).read_text(encoding="utf-8"))
- 
- 
-def load_dir(directory: str | Path) -> dict[str, list[State]]:
-    """Charge tous les .txt d'un dossier : {nom_fichier: [State, ...]}."""
-    return {p.name: load_file(p) for p in sorted(Path(directory).glob("*.txt"))}
- 
- 
+
+import os
+
+# Dossier racine du projet (PyxelPush/), calculé à partir de ce fichier :
+# les chemins marchent quel que soit le dossier d'où on lance le jeu.
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+LEVELS_DIR = os.path.join(PROJECT_DIR, "levels")
+
+# Liste des niveaux, dans l'ordre où ils sont joués.
+LEVELS = [
+    os.path.join(LEVELS_DIR, "level1.txt"),
+    os.path.join(LEVELS_DIR, "level2.txt"),
+    os.path.join(LEVELS_DIR, "level3.txt"),
+    os.path.join(LEVELS_DIR, "level4.txt"),
+]
+
+# Caractères du format standard Sokoban
+WALL = "#"
+FLOOR = " "
+TARGET = "."
+BOX = "$"
+BOX_ON_TARGET = "*"
+PLAYER = "@"
+PLAYER_ON_TARGET = "+"
+
+VALID_CHARS = {WALL, FLOOR, TARGET, BOX, BOX_ON_TARGET, PLAYER, PLAYER_ON_TARGET}
+
+
+def lire_fichier(chemin):
+    """Renvoie la liste des lignes du fichier (sans les lignes vides de fin)."""
+    with open(chemin, encoding="utf-8") as f:
+        lignes = f.read().splitlines()
+    # On retire les lignes vides en fin de fichier
+    while lignes and lignes[-1].strip() == "":
+        lignes.pop()
+    return lignes
+
+
+def case_decor(caractere):
+    """Renvoie le décor fixe d'une case : mur, cible ou sol."""
+    if caractere == WALL:
+        return WALL
+    if caractere in (TARGET, BOX_ON_TARGET, PLAYER_ON_TARGET):
+        return TARGET
+    return FLOOR
+
+
+def compter_cibles(grid):
+    """Compte le nombre de cibles dans la grille."""
+    total = 0
+    for rangee in grid:
+        total += rangee.count(TARGET)
+    return total
+
+
+def construire_state(lignes, nom="niveau"):
+    """Transforme les lignes de texte d'un niveau en state."""
+    largeur = max(len(ligne) for ligne in lignes)
+
+    grid = []
+    boxes = set()
+    player = None
+
+    for y, ligne in enumerate(lignes):
+        # Les lignes plus courtes sont complétées avec du sol
+        ligne = ligne.ljust(largeur)
+        rangee = []
+
+        for x, caractere in enumerate(ligne):
+            if caractere not in VALID_CHARS:
+                raise ValueError(f"{nom} : caractère inconnu {caractere!r} en ({x}, {y})")
+
+            if caractere in (PLAYER, PLAYER_ON_TARGET):
+                if player is not None:
+                    raise ValueError(f"{nom} : plusieurs joueurs dans le niveau")
+                player = (x, y)
+
+            if caractere in (BOX, BOX_ON_TARGET):
+                boxes.add((x, y))
+
+            rangee.append(case_decor(caractere))
+
+        grid.append(rangee)
+
+    # Vérifications : le niveau doit être jouable
+    if player is None:
+        raise ValueError(f"{nom} : aucun joueur (@ ou +) dans le niveau")
+    nb_cibles = compter_cibles(grid)
+    if nb_cibles != len(boxes):
+        raise ValueError(f"{nom} : {len(boxes)} caisses mais {nb_cibles} cibles")
+    if nb_cibles == 0:
+        raise ValueError(f"{nom} : aucune cible dans le niveau")
+
+    return {
+        "grid": grid,
+        "player": player,
+        "boxes": boxes,
+        "moves": 0,
+    }
+
+
+def charger_niveau(chemin):
+    """Lit un fichier de niveau et renvoie son state tout neuf.
+
+    Sert aussi pour le reset (touche R) : il suffit de recharger le même fichier.
+    """
+    lignes = lire_fichier(chemin)
+    if not lignes:
+        raise ValueError(f"{chemin} : fichier vide")
+    return construire_state(lignes, nom=os.path.basename(chemin))
+
+
+def nombre_niveaux():
+    """Nombre total de niveaux (pour afficher 'Niveau 2/3')."""
+    return len(LEVELS)
+
+
+def afficher_state(state):
+    """Affiche un state dans le terminal (pratique pour déboguer)."""
+    for y, rangee in enumerate(state["grid"]):
+        ligne = ""
+        for x, decor in enumerate(rangee):
+            if (x, y) == state["player"]:
+                ligne += PLAYER_ON_TARGET if decor == TARGET else PLAYER
+            elif (x, y) in state["boxes"]:
+                ligne += BOX_ON_TARGET if decor == TARGET else BOX
+            else:
+                ligne += decor
+        print(ligne)
+    print(f"joueur : {state['player']}  caisses : {sorted(state['boxes'])}  coups : {state['moves']}")
+
+
 if __name__ == "__main__":
-    import sys
- 
-    for arg in sys.argv[1:] or ["."]:
-        p = Path(arg)
-        files = {p.name: load_file(p)} if p.is_file() else load_dir(p)
-        for name, states in files.items():
-            for i, s in enumerate(states, 1):
-                print(f"== {name} #{i} {s.title} ({s.width}x{s.height}, "
-                      f"{len(s.boxes)} caisses, joueur {s.player})")
-                print(s.to_text())
+    for i, chemin in enumerate(LEVELS):
+        print(f"--- Niveau {i + 1}/{nombre_niveaux()} ---")
+        afficher_state(charger_niveau(chemin))
+        print()
+
