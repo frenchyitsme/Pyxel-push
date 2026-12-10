@@ -1,5 +1,3 @@
-"""Les test du chargement des niveaux. Lancer depuis PyxelPush/ : python -m unittest tests.test_levels"""
-
 import unittest
 
 from game.levels import LEVELS, load_level, build_state

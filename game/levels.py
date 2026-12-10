@@ -11,7 +11,6 @@ LEVELS = [
     os.path.join(LEVELS_DIR, "level5.txt"),
 ]
 
-
 WALL = "#"
 FLOOR = " "
 TARGET = "."
@@ -51,7 +50,7 @@ def count_targets(grid):
 
 
 def build_state(lines, name="niveau"):
-    """Transforme les lignes de texte d'un niveau en state."""
+    
     width = max(len(line) for line in lines)
 
     grid = []
