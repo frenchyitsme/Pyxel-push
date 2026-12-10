@@ -28,53 +28,6 @@ class Game:
     def is_last_level(self):
         return self.index == self.level_manager.get_count() - 1
 
-    def get_cell(self, x, y):
-        """Renvoie le caractère de la case (x, y).
-        En dehors de la grille, on fait comme si c'était un mur."""
-        if y < 0 or y >= len(self.grid):
-            return "#"
-        if x < 0 or x >= len(self.grid[y]):
-            return "#"
-        return self.grid[y][x]
-
-    def try_move(self, dx, dy):
-        """Essaie de déplacer le joueur de (dx, dy)."""
-        x1 = self.player_x + dx       # case juste devant le joueur
-        y1 = self.player_y + dy
-        x2 = x1 + dx                  # case encore derrière (pour la caisse)
-        y2 = y1 + dy
-
-        devant = self.get_cell(x1, y1)
-
-        # 1) Un mur : on ne bouge pas
-        if devant == "#":
-            return
-
-        # 2) Une caisse : on essaie de la pousser
-        if devant in ("$", "*"):
-            derriere = self.get_cell(x2, y2)
-
-            # La caisse ne peut aller que sur du sol vide ou une cible
-            if derriere != " " and derriere not in TARGETS:
-                return
-
-            # La case que la caisse quitte redevient sol ou cible
-            if devant == "*":
-                self.grid[y1][x1] = "."
-            else:
-                self.grid[y1][x1] = " "
-
-            # La case où arrive la caisse
-            if derriere in TARGETS:
-                self.grid[y2][x2] = "*"
-            else:
-                self.grid[y2][x2] = "$"
-
-        # 3) Le joueur avance
-        self.player_x = x1
-        self.player_y = y1
-        self.moves += 1
-
     def is_won(self):
         """Gagné s'il ne reste plus aucune caisse "$" hors d'une cible."""
         for row in self.grid:

@@ -1,6 +1,5 @@
 
 import json
-import os
 from pathlib import Path
 
 
@@ -67,14 +66,3 @@ class LeaderBoard:
             return True
 
         return False
-
-    def reset_scores(self):
-        """Supprime tous les records."""
-
-        self.scores = {}
-        self.save_scores()
-
-    def get_all_scores(self):
-        """Renvoie tous les scores enregistrés."""
-
-        return self.scores
