@@ -24,7 +24,7 @@ def save_scores(scores):
         json.dump(scores, f, indent=2)
 
 
-def best_scorses(level_number):
+def best_scores(level_number):
     
     return load_scores().get(str(level_number))
 
