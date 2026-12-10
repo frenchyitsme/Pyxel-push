@@ -13,7 +13,7 @@ from game.levels import PROJECT_DIR
 SCORES_FILE = os.path.join(PROJECT_DIR, "scores.json")
 
 
-def charger_scores():
+def load_scores():
     """Renvoie le dictionnaire des meilleurs scores ({} si aucun score)."""
     if not os.path.exists(SCORES_FILE):
         return {}
@@ -21,27 +21,27 @@ def charger_scores():
         with open(SCORES_FILE, encoding="utf-8") as f:
             return json.load(f)
     except (json.JSONDecodeError, OSError):
-        # Fichier abîmé ou illisible : on repart de zéro plutôt que de planter
+        
         return {}
 
 
-def sauvegarder_scores(scores):
+def save_scores(scores):
     """Écrit le dictionnaire des scores dans le fichier."""
     with open(SCORES_FILE, "w", encoding="utf-8") as f:
         json.dump(scores, f, indent=2)
 
 
-def meilleur_score(numero_niveau):
+def best_scorses(level_number):
     """Renvoi le meilleur nombre de coups du niveau, ou None s'il n'a jamais été réussi."""
-    return charger_scores().get(str(numero_niveau))
+    return load_scores().get(str(level_number))
 
 
-def enregistrer_score(numero_niveau, coups):
+def record_scores(level_number, moves):
     """Sauvegarde le score si il bats le record. Renvoie True si c'est un nouveau record."""
-    scores = charger_scores()
-    cle = str(numero_niveau)
-    if cle not in scores or coups < scores[cle]:
-        scores[cle] = coups
-        sauvegarder_scores(scores)
+    scores = load_scores()
+    key = str(level_number)
+    if key not in scores or moves < scores[key]:
+        scores[key] = moves
+        save_scores(scores)
         return True
     return False
