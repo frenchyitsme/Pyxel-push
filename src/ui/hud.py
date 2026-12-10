@@ -1,5 +1,5 @@
 import pyxel
-from src.constants import WIN_W, WIN_H, HUD_HEIGHT, FOOTER_HEIGHT, c
+from constants import WIN_W, WIN_H, HUD_HEIGHT, FOOTER_HEIGHT, c
 
 
 def draw_hud(level, total_levels, moves):

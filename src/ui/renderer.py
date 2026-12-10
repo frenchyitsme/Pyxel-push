@@ -1,6 +1,6 @@
 import pyxel
-from src.constants import TILE, WIN_W, WIN_H, HUD_HEIGHT, FOOTER_HEIGHT, c
-from src import sprites
+from constants import TILE, WIN_W, WIN_H, HUD_HEIGHT, FOOTER_HEIGHT, c
+from lib import sprites
 
 
 #rangement des sprites
@@ -22,7 +22,7 @@ TARGETS = (".", "+")
 #myouise en place des sprites dans la banques
 def load_sprites():
         for dessin, (u, v) in SPRITES.values():
-        pyxel.images[0].set(u, v, dessin)
+            pyxel.images[0].set(u, v, dessin)
 
 
 def draw_sprite(nom, x, y, transparent=True):

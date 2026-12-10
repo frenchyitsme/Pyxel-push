@@ -7,7 +7,6 @@ HUD_HEIGHT = 16
 FOOTER_HEIGHT = 12
 LEVEL_COMPLETE_FRAMES = 3 * FPS
 
-
 COULEURS = {
     "noir":            0x000000,
     "bleu_tres_clair": 0xA9C1FF,

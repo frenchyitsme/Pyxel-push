@@ -1,5 +1,5 @@
 import pyxel
-from src.constants import WIN_W, WIN_H, c
+from constants import WIN_W, WIN_H, c
 
 #ecran niveaux
 class LevelSelect:
