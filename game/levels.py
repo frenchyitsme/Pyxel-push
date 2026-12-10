@@ -1,13 +1,3 @@
-"""Chargement des niveaux de Sokoban depuis des fichiers texte.
-
-Représentation interne d'un niveau (le "state") :
-    - "grid"   : liste de listes, grid[y][x] -> '#' (mur), '.' (cible) ou ' ' (sol).
-                 Ne contient que le décor, qui ne bouge jamais.
-    - "player" : tuple (x, y), position du joueur.
-    - "boxes"  : ensemble (set) de tuples (x, y), positions des caisses.
-    - "moves"  : nombre de coups jouées (0 au chargement).
-"""
-
 import os
 
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,7 +24,7 @@ VALID_CHARS = {WALL, FLOOR, TARGET, BOX, BOX_ON_TARGET, PLAYER, PLAYER_ON_TARGET
 
 
 def read_file(path):
-    """Renvoie la liste des lignes du fichier (sans les lignes vide de fin)."""
+    
     with open(path, encoding="utf-8") as f:
         lines = f.read().splitlines()
     
@@ -44,7 +34,7 @@ def read_file(path):
 
 
 def terrain_of(char):
-    """Renvoie le décor fixe d'une case : mur, cible ou sol."""
+    
     if char == WALL:
         return WALL
     if char in (TARGET, BOX_ON_TARGET, PLAYER_ON_TARGET):
@@ -53,7 +43,7 @@ def terrain_of(char):
 
 
 def count_targets(grid):
-    """Compte le nombre de cibles dans la grille."""
+    
     total = 0
     for row in grid:
         total += row.count(TARGET)
@@ -107,10 +97,7 @@ def build_state(lines, name="niveau"):
 
 
 def load_level(path):
-    """Lit un fichier de niveau et renvoie son state tout neuf.
-
-    Sert aussi pour le reset (touche R) : il suffit de recharger le même fichier.
-    """
+  
     lines = read_file(path)
     if not lines:
         raise ValueError(f"{path} : empty file")
@@ -118,12 +105,12 @@ def load_level(path):
 
 
 def level_count():
-    """Nombre total de niveaux (pour afficher 'Niveau 2/3')."""
+   
     return len(LEVELS)
 
 
 def print_level(state):
-    """Affiche un state dans le terminal (pratique pour déboguer)."""
+   
     for y, row in enumerate(state["grid"]):
         line = ""
         for x, terrain in enumerate(row):
