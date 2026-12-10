@@ -33,70 +33,70 @@ PLAYER_ON_TARGET = "+"
 VALID_CHARS = {WALL, FLOOR, TARGET, BOX, BOX_ON_TARGET, PLAYER, PLAYER_ON_TARGET}
 
 
-def lire_fichier(chemin):
+def read_file(path):
     """Renvoie la liste des lignes du fichier (sans les lignes vide de fin)."""
-    with open(chemin, encoding="utf-8") as f:
-        lignes = f.read().splitlines()
+    with open(path, encoding="utf-8") as f:
+        lines = f.read().splitlines()
     
-    while lignes and lignes[-1].strip() == "":
-        lignes.pop()
-    return lignes
+    while lines and lines[-1].strip() == "":
+        lines.pop()
+    return lines
 
 
-def case_decor(caractere):
+def terrain_of(char):
     """Renvoie le décor fixe d'une case : mur, cible ou sol."""
-    if caractere == WALL:
+    if char == WALL:
         return WALL
-    if caractere in (TARGET, BOX_ON_TARGET, PLAYER_ON_TARGET):
+    if char in (TARGET, BOX_ON_TARGET, PLAYER_ON_TARGET):
         return TARGET
     return FLOOR
 
 
-def compter_cibles(grid):
+def count_targets(grid):
     """Compte le nombre de cibles dans la grille."""
     total = 0
-    for rangee in grid:
-        total += rangee.count(TARGET)
+    for row in grid:
+        total += row.count(TARGET)
     return total
 
 
-def construire_state(lignes, nom="niveau"):
+def build_state(lines, name="niveau"):
     """Transforme les lignes de texte d'un niveau en state."""
-    largeur = max(len(ligne) for ligne in lignes)
+    width = max(len(line) for line in lines)
 
     grid = []
     boxes = set()
     player = None
 
-    for y, ligne in enumerate(lignes):
-    
-        ligne = ligne.ljust(largeur)
-        rangee = []
+    for y, line in enumerate(lines):
 
-        for x, caractere in enumerate(ligne):
-            if caractere not in VALID_CHARS:
-                raise ValueError(f"{nom} : caractère inconnu {caractere!r} en ({x}, {y})")
+        line = line.ljust(width)
+        row = []
 
-            if caractere in (PLAYER, PLAYER_ON_TARGET):
+        for x, char in enumerate(line):
+            if char not in VALID_CHARS:
+                raise ValueError(f"{name} :  unkown char {char!r} en ({x}, {y})")
+
+            if char in (PLAYER, PLAYER_ON_TARGET):
                 if player is not None:
-                    raise ValueError(f"{nom} : plusieurs joueurs dans le niveau")
+                    raise ValueError(f"{name} : multi players in the level")
                 player = (x, y)
 
-            if caractere in (BOX, BOX_ON_TARGET):
+            if char in (BOX, BOX_ON_TARGET):
                 boxes.add((x, y))
 
-            rangee.append(case_decor(caractere))
+            row.append(terrain_of(char))
 
-        grid.append(rangee)
+        grid.append(row)
 
    
     if player is None:
-        raise ValueError(f"{nom} : aucun joueur (@ ou +) dans le niveau")
-    nb_cibles = compter_cibles(grid)
-    if nb_cibles != len(boxes):
-        raise ValueError(f"{nom} : {len(boxes)} caisses mais {nb_cibles} cibles")
-    if nb_cibles == 0:
-        raise ValueError(f"{nom} : aucune cible dans le niveau")
+        raise ValueError(f"{name} : no players (@ ou +) in the level")
+    target_count = count_targets(grid)
+    if target_count != len(boxes):
+        raise ValueError(f"{name} : {len(boxes)} boxes but {target_count} target")
+    if target_count == 0:
+        raise ValueError(f"{name} : no target in the level")
 
     return {
         "grid": grid,
@@ -106,40 +106,40 @@ def construire_state(lignes, nom="niveau"):
     }
 
 
-def charger_niveau(chemin):
+def load_level(path):
     """Lit un fichier de niveau et renvoie son state tout neuf.
 
     Sert aussi pour le reset (touche R) : il suffit de recharger le même fichier.
     """
-    lignes = lire_fichier(chemin)
-    if not lignes:
-        raise ValueError(f"{chemin} : fichier vide")
-    return construire_state(lignes, nom=os.path.basename(chemin))
+    lines = read_file(path)
+    if not lines:
+        raise ValueError(f"{path} : empty file")
+    return build_state(lines, nom=os.path.basename(path))
 
 
-def nombre_niveaux():
+def level_count():
     """Nombre total de niveaux (pour afficher 'Niveau 2/3')."""
     return len(LEVELS)
 
 
-def afficher_state(state):
+def print_level(state):
     """Affiche un state dans le terminal (pratique pour déboguer)."""
-    for y, rangee in enumerate(state["grid"]):
-        ligne = ""
-        for x, decor in enumerate(rangee):
+    for y, row in enumerate(state["grid"]):
+        line = ""
+        for x, terrain in enumerate(row):
             if (x, y) == state["player"]:
-                ligne += PLAYER_ON_TARGET if decor == TARGET else PLAYER
+                line += PLAYER_ON_TARGET if terrain == TARGET else PLAYER
             elif (x, y) in state["boxes"]:
-                ligne += BOX_ON_TARGET if decor == TARGET else BOX
+                line += BOX_ON_TARGET if terrain == TARGET else BOX
             else:
-                ligne += decor
-        print(ligne)
-    print(f"joueur : {state['player']}  caisses : {sorted(state['boxes'])}  coups : {state['moves']}")
+                line += terrain
+        print(line)
+    print(f"player : {state['player']}  boxes : {sorted(state['boxes'])}  moves : {state['moves']}")
 
 
 if __name__ == "__main__":
-    for i, chemin in enumerate(LEVELS):
-        print(f"--- Niveau {i + 1}/{nombre_niveaux()} ---")
-        afficher_state(charger_niveau(chemin))
+    for i, path in enumerate(LEVELS):
+        print(f"--- Level {i + 1}/{level_count()} ---")
+        print_state(load_level(path))
         print()
 
