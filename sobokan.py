@@ -59,7 +59,7 @@ def update():
 # Deplacement du joueur vers la droite
     
     if pyxel.btnp(pyxel.KEY_RIGHT):
-        if carte[joueur_y][joueur_x + 1] == 0:
+        if carte[joueur_y][joueur_x + 1] == 0 or carte[joueur_y][joueur_x + 1] == 3:
             joueur_x = joueur_x + 1
 
 # joueur pousse la caisse       
@@ -70,10 +70,15 @@ def update():
                 carte[joueur_y][joueur_x + 1] = 0
                 joueur_x = joueur_x + 1
 
+            elif carte[joueur_y][joueur_x + 2] == 3:
+                    carte[joueur_y][joueur_x + 2] = 4
+                    carte[joueur_y][joueur_x + 1] = 0
+                    joueur_x = joueur_x + 1
+
 # deplacement du joueur vers la gauche
     
     elif pyxel.btnp(pyxel.KEY_LEFT):
-        if carte[joueur_y][joueur_x - 1] == 0:
+        if carte[joueur_y][joueur_x - 1] == 0 or carte[joueur_y][joueur_x - 1] == 3:
             joueur_x = joueur_x - 1
 
 # joueur pousse la caisse
@@ -84,10 +89,17 @@ def update():
                 carte[joueur_y][joueur_x - 1] = 0
                 joueur_x = joueur_x - 1
 
+            elif carte[joueur_y][joueur_x - 2] == 3:
+                carte[joueur_y][joueur_x - 2] = 4
+                carte[joueur_y][joueur_x - 1] = 0
+                joueur_x = joueur_x - 1
+
+            
+
 # deplacement du joueur vers le haut
 
     elif pyxel.btnp(pyxel.KEY_UP):
-        if carte[joueur_y - 1][joueur_x] == 0:
+        if carte[joueur_y - 1][joueur_x] == 0 or carte[joueur_y - 1][joueur_x] == 3:
             joueur_y = joueur_y - 1
 
 # joueur pousse la caisse
@@ -98,17 +110,29 @@ def update():
                 carte[joueur_y - 1][joueur_x] = 0
                 joueur_y = joueur_y - 1
 
+            elif carte[joueur_y - 2][joueur_x] == 3:
+                carte[joueur_y - 2][joueur_x] = 4
+                carte[joueur_y - 1][joueur_x] = 0
+                joueur_y = joueur_y - 1
+
 # deplacement du joueur vers le bas
 
     elif pyxel.btnp(pyxel.KEY_DOWN):
-        if carte[joueur_y + 1][joueur_x] == 0:
+        if carte[joueur_y + 1][joueur_x] == 0 or carte[joueur_y + 1][joueur_x] == 3:
             joueur_y = joueur_y + 1
+
+        
 
 # joueur pousse la caisse            
 
         elif carte[joueur_y + 1][joueur_x] == 2:
             if carte[joueur_y + 2][joueur_x] == 0:
                 carte[joueur_y + 2][joueur_x] = 2
+                carte[joueur_y + 1][joueur_x] = 0
+                joueur_y = joueur_y + 1
+
+            elif carte[joueur_y + 2][joueur_x] == 3:
+                carte[joueur_y + 2][joueur_x] = 4
                 carte[joueur_y + 1][joueur_x] = 0
                 joueur_y = joueur_y + 1
 
