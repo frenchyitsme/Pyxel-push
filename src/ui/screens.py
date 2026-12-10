@@ -21,7 +21,7 @@ def draw_win_message():
     pyxel.rect(x + 2, y + 2, largeur - 4, hauteur - 4, c("bleu_moyen"))
     pyxel.rect(x + 2, y + 2, largeur - 4, 3, c("bleu_clair"))
 
-    texte_centre(y + 15, "BRAVO TU AS GAGNÉ !", c("jaune"))
+    texte_centre(y + 15, "BRAVO TU AS GAGNE !", c("jaune"))
     if clignote():
         texte_centre(y + 32, "ENTRÉE POUR CONTINUER", c("blanc"))
 
