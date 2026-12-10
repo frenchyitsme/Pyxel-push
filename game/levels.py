@@ -114,7 +114,7 @@ def load_level(path):
     lines = read_file(path)
     if not lines:
         raise ValueError(f"{path} : empty file")
-    return build_state(lines, nom=os.path.basename(path))
+    return build_state(lines, name=os.path.basename(path))
 
 
 def level_count():
@@ -140,6 +140,6 @@ def print_level(state):
 if __name__ == "__main__":
     for i, path in enumerate(LEVELS):
         print(f"--- Level {i + 1}/{level_count()} ---")
-        print_state(load_level(path))
+        print_level(load_level(path))
         print()
 
