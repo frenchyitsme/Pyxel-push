@@ -96,6 +96,7 @@ class Game:
         if pyxel.btnp(pyxel.KEY_RIGHT):
             if self.grid[self.player_y][self.player_x + 1] == " " or self.grid[self.player_y][self.player_x + 1] == ".":
                 self.moves += 1
+                self.direction = "right"
                 self.player_x = self.player_x + 1
 
     # joueur pousse la caisse       
@@ -105,12 +106,14 @@ class Game:
                     self.grid[self.player_y][self.player_x + 2] = "$"
                     self.grid[self.player_y][self.player_x + 1] = " "
                     self.moves += 1
+                    self.direction = "right"
                     self.player_x = self.player_x + 1
 
                 elif self.grid[self.player_y][self.player_x + 2] == ".":
                         self.grid[self.player_y][self.player_x + 2] = "*"
                         self.grid[self.player_y][self.player_x + 1] = " " 
                         self.moves += 1
+                        self.direction = "right"
                         self.player_x = self.player_x + 1
 
     # deplacement du joueur vers la gauche
@@ -118,6 +121,7 @@ class Game:
         elif pyxel.btnp(pyxel.KEY_LEFT):
             if self.grid[self.player_y][self.player_x - 1] == " " or self.grid[self.player_y][self.player_x - 1] == ".":
                 self.moves += 1
+                self.direction = "left"
                 self.player_x = self.player_x - 1
 
     # joueur pousse la caisse
@@ -126,12 +130,14 @@ class Game:
                 if self.grid[self.player_y][self.player_x - 2] == " ":
                     self.grid[self.player_y][self.player_x - 2] = "$"
                     self.grid[self.player_y][self.player_x - 1] = " "
+                    self.direction = "left"
                     self.moves += 1
                     self.player_x = self.player_x - 1
 
                 elif self.grid[self.player_y][self.player_x - 2] == ".":
                     self.grid[self.player_y][self.player_x - 2] = "*"
                     self.grid[self.player_y][self.player_x - 1] = " "
+                    self.direction = "left"
                     self.moves += 1
                     self.player_x = self.player_x - 1
 
@@ -141,6 +147,7 @@ class Game:
         elif pyxel.btnp(pyxel.KEY_UP):
             if self.grid[self.player_y - 1][self.player_x] == " " or self.grid[self.player_y - 1][self.player_x] == ".":
                 self.moves += 1
+                self.direction = "up"
                 self.player_y = self.player_y - 1
 
     # joueur pousse la caisse
@@ -150,12 +157,14 @@ class Game:
                     self.grid[self.player_y - 2][self.player_x] = "$"
                     self.grid[self.player_y - 1][self.player_x] = " "
                     self.moves += 1
+                    self.direction = "up"
                     self.player_y = self.player_y - 1
 
                 elif self.grid[self.player_y - 2][self.player_x] == ".":
                     self.grid[self.player_y - 2][self.player_x] = "*"
                     self.grid[self.player_y - 1][self.player_x] = " "
                     self.moves += 1
+                    self.direction = "up"
                     self.player_y = self.player_y - 1
 
     # deplacement du joueur vers le bas
@@ -163,6 +172,7 @@ class Game:
         elif pyxel.btnp(pyxel.KEY_DOWN):
             if self.grid[self.player_y + 1][self.player_x] == " " or self.grid[self.player_y + 1][self.player_x] == ".":
                 self.moves += 1
+                self.direction = "down"
                 self.player_y = self.player_y + 1
 
     # joueur pousse la caisse            
@@ -172,12 +182,14 @@ class Game:
                     self.grid[self.player_y + 2][self.player_x] = "$"
                     self.grid[self.player_y + 1][self.player_x] = " "
                     self.moves += 1
+                    self.direction = "down"
                     self.player_y = self.player_y + 1
 
                 elif self.grid[self.player_y + 2][self.player_x] == ".":
                     self.grid[self.player_y + 2][self.player_x] = "*"
                     self.grid[self.player_y + 1][self.player_x] = " "
                     self.moves += 1
+                    self.direction = "down"
                     self.player_y = self.player_y + 1
 
         if self.is_won():

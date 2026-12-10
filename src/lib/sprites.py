@@ -131,8 +131,8 @@ PLAYER_UP = [
     "FFF0000FF0000FFF",
 ]
 
-# Profil gauche
-PLAYER_LEFT = [
+# Profil droit
+PLAYER_RIGHT = [
     "FFFFFFFFFFFFFFFF",
     "FFFFFF5555FFFFFF",
     "FFFFF555555FFFFF",
@@ -151,8 +151,8 @@ PLAYER_LEFT = [
     "FFF0000FF00FFFFF",
 ]
 
-# Profil droit
-PLAYER_RIGHT = [
+# Profil gauche
+PLAYER_LEFT = [
     "FFFFFFFFFFFFFFFF",
     "FFFFFF5555FFFFFF",
     "FFFFF555555FFFFF",
