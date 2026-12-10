@@ -32,12 +32,12 @@ def sauvegarder_scores(scores):
 
 
 def meilleur_score(numero_niveau):
-    """Renvoie le meilleur nombre de coups du niveau, ou None s'il n'a jamais été réussi."""
+    """Renvoi le meilleur nombre de coups du niveau, ou None s'il n'a jamais été réussi."""
     return charger_scores().get(str(numero_niveau))
 
 
 def enregistrer_score(numero_niveau, coups):
-    """Enregistre le score s'il bat le record. Renvoie True si c'est un nouveau record."""
+    """Sauvegarde le score si il bats le record. Renvoie True si c'est un nouveau record."""
     scores = charger_scores()
     cle = str(numero_niveau)
     if cle not in scores or coups < scores[cle]:

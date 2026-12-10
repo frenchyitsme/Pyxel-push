@@ -1,6 +1,6 @@
 Représentation interne des niveaux
 
-Les niveaux sont écrits dans des fichiers texte (`levels/level1.txt`, …) au format standard Sokoban
+Les niveaux sont écrits dans des fichiers texte (`levels/level1.txt`, …jusqu'au niveau 4) au format standard Sokoban
 (`#` mur, espace sol, `.` cible, `$` caisse, `*` caisse sur cible, `@` joueur, `+` joueur sur cible).
 
 Au lancement de chaque niveau, la fonction `charger_niveau(chemin)` (`game/levels.py`) lit le fichier
