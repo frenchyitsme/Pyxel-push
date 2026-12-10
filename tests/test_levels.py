@@ -43,7 +43,7 @@ class TestChargerNiveau(unittest.TestCase):
         with self.assertRaises(ValueError):
             construire_state(["#####", "#@$$.#", "#####"])   # 2 caisses, 1 cible
         with self.assertRaises(ValueError):
-            construire_state(["#####", "# $.#", "#####"])    # pas de joueur
+            construire_state(["#####", "# $.#", "#####"])    # pas de joueurs
         with self.assertRaises(ValueError):
             construire_state(["#####", "#@$x.#", "#####"])   # caractère inconnu
 

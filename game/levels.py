@@ -5,25 +5,23 @@ Représentation interne d'un niveau (le "state") :
                  Ne contient que le décor, qui ne bouge jamais.
     - "player" : tuple (x, y), position du joueur.
     - "boxes"  : ensemble (set) de tuples (x, y), positions des caisses.
-    - "moves"  : nombre de coups joués (0 au chargement).
+    - "moves"  : nombre de coups jouées (0 au chargement).
 """
 
 import os
 
-# Dossier racine du projet (PyxelPush/), calculé à partir de ce fichier :
-# les chemins marchent quel que soit le dossier d'où on lance le jeu.
 PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEVELS_DIR = os.path.join(PROJECT_DIR, "levels")
 
-# Liste des niveaux, dans l'ordre où ils sont joués.
 LEVELS = [
     os.path.join(LEVELS_DIR, "level1.txt"),
     os.path.join(LEVELS_DIR, "level2.txt"),
     os.path.join(LEVELS_DIR, "level3.txt"),
     os.path.join(LEVELS_DIR, "level4.txt"),
+    os.path.join(LEVELS_DIR, "level5.txt"),
 ]
 
-# Caractères du format standard Sokoban
+
 WALL = "#"
 FLOOR = " "
 TARGET = "."
@@ -36,10 +34,10 @@ VALID_CHARS = {WALL, FLOOR, TARGET, BOX, BOX_ON_TARGET, PLAYER, PLAYER_ON_TARGET
 
 
 def lire_fichier(chemin):
-    """Renvoie la liste des lignes du fichier (sans les lignes vides de fin)."""
+    """Renvoie la liste des lignes du fichier (sans les lignes vide de fin)."""
     with open(chemin, encoding="utf-8") as f:
         lignes = f.read().splitlines()
-    # On retire les lignes vides en fin de fichier
+    
     while lignes and lignes[-1].strip() == "":
         lignes.pop()
     return lignes
@@ -71,7 +69,7 @@ def construire_state(lignes, nom="niveau"):
     player = None
 
     for y, ligne in enumerate(lignes):
-        # Les lignes plus courtes sont complétées avec du sol
+    
         ligne = ligne.ljust(largeur)
         rangee = []
 
@@ -91,7 +89,7 @@ def construire_state(lignes, nom="niveau"):
 
         grid.append(rangee)
 
-    # Vérifications : le niveau doit être jouable
+   
     if player is None:
         raise ValueError(f"{nom} : aucun joueur (@ ou +) dans le niveau")
     nb_cibles = compter_cibles(grid)
