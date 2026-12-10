@@ -10,8 +10,7 @@ VALID_CHARS = {"#", ".", "$", "*", "@", "+"} | FLOOR_CHARS
 
 
 class LevelError(ValueError):
-
-
+    """Invalid level."""
 
 @dataclass(frozen=True)
 class State:
